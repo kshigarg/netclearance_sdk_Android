@@ -1,18 +1,16 @@
 plugins {
-   // id 'com.android.application'
-    id 'com.android.library'
-    id 'maven-publish'
+    id 'com.android.application'
 
 }
 
 android {
-    compileSdkVersion 30
-    buildToolsVersion "30.0.3"
+    namespace 'com.netclearancesdkandroid'
+    compileSdkVersion 33
 
     defaultConfig {
         applicationId "com.netclearancesdkandroid"
-        minSdkVersion 23
-        targetSdkVersion 30
+        minSdkVersion 30
+        targetSdkVersion 33
         versionCode 2
         versionName "2.0"
 
@@ -51,19 +49,6 @@ dependencies {
     testImplementation 'junit:junit:4.+'
     androidTestImplementation 'androidx.test.ext:junit:1.1.2'
     androidTestImplementation 'androidx.test.espresso:espresso-core:3.3.0'
-    implementation project(path: ':netclearance_ble_sdk')
+    implementation files('../netclearance_ble_sdk1.6.aar')
 
-}
-afterEvaluate {
-    publishing {
-        publications {
-            release(MavenPublication) {
-                from components.release
-
-                groupId = 'com.github.kshigarg'
-                artifactId = 'netclearance_sdk_Android'
-                version = '1.0.10'
-            }
-        }
-    }
 }

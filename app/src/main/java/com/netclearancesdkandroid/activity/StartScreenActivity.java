@@ -1,8 +1,13 @@
 package com.netclearancesdkandroid.activity;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.ParcelUuid;
 import android.view.View;
@@ -16,6 +21,8 @@ import com.netclearancesdkandroid.utils.AppMethods;
 import java.util.ArrayList;
 
 public class StartScreenActivity extends AppCompatActivity implements View.OnClickListener {
+
+    private static final int REQUEST_BLUETOOTH_PERMISSIONS = 1002;
 
     private static final String TAG = StartScreenActivity.class.getSimpleName();
     private Button btBTOn;
@@ -52,6 +59,18 @@ public class StartScreenActivity extends AppCompatActivity implements View.OnCli
                 break;
 
             case R.id.btStartScan:
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED ||
+                         ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED)) {
+                    ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT}, REQUEST_BLUETOOTH_PERMISSIONS);
+                    return;
+                }
+                openScanScreen();
+                break;
+        }
+    }
+
+    private void openScanScreen() {
                 String dataUUID = et_uuid.getText().toString().trim();
                 if (dataUUID.equals("")) {
                     Intent intentStartScan = new Intent(StartScreenActivity.this, ScanDeviceActivity.class);
@@ -66,7 +85,18 @@ public class StartScreenActivity extends AppCompatActivity implements View.OnCli
                         finish();
                     }
                 }
-                break;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQUEST_BLUETOOTH_PERMISSIONS) {
+            if (grantResults.length > 0 && ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) == PackageManager.PERMISSION_GRANTED &&
+                    ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED) {
+                openScanScreen();
+            } else {
+                Toast.makeText(this, "Bluetooth permission is required to scan", Toast.LENGTH_SHORT).show();
+            }
         }
     }
 }

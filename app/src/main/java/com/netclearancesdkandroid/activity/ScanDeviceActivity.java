@@ -94,15 +94,17 @@ public class ScanDeviceActivity extends AppCompatActivity implements ScaningCall
     @Override
     public void scanBlock(NCDevice device) {
         Log.d("NCBluetoothManager==>", "scanBlock: " + device.getAdvertisement_data().getDevice().getAddress());
-        if (!isContainDeviceList(device.getPeripheral_uuid())) {
-            ncDeviceArrayList.add(device);
-            connectDeviceAdapter.notifyDataSetChanged();
-        }
+        runOnUiThread(() -> {
+            if (!isContainDeviceList(device.getPeripheral_uuid())) {
+                ncDeviceArrayList.add(device);
+                connectDeviceAdapter.notifyDataSetChanged();
+            }
+        });
     }
 
     @Override
     public void errorBlock(NCError error) {
-        Toast.makeText(this, error.getMessage(), Toast.LENGTH_SHORT).show();
+        runOnUiThread(() -> Toast.makeText(this, error.getMessage(), Toast.LENGTH_SHORT).show());
         Log.d("NCBluetoothManager==>", "errorBlock: " + error.getMessage());
     }
 
